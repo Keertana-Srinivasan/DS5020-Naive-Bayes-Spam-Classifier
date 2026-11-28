@@ -1,0 +1,10 @@
+# DS5020 Naive Bayes Spam Classifier - Python packages
+# Install with:  pip install -r requirements.txt
+# The classifier itself uses NumPy only; SciPy and scikit-learn are used only to check results.
+
+numpy>=1.24          # all computations (classifier, simulation, small example)
+pandas>=2.0          # loading and cleaning the SMS data
+matplotlib>=3.7      # figures
+scipy>=1.10          # Kolmogorov-Smirnov test in the assumption checks
+scikit-learn>=1.2    # MultinomialNB, used only to verify our implementation
+notebook>=7.0        # to run the Iteration 2 notebook (iteration2/src/data_analysis.ipynb)
