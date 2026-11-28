@@ -31,60 +31,89 @@ Key results derived in the reports:
 
 ## Repository structure
 
-Each iteration has its own folder with its code, figures, report and project plan.
-
-| Folder | Contents |
-|---|---|
-| [`iteration2/`](iteration2/) | Math foundation: notation, derivations, data loading and description, simulation check, report |
-| [`iteration3/`](iteration3/) | Small worked example, from-scratch implementation (one function per algorithm step), verification against the truth and scikit-learn, assumption checks, report |
-
 ```
-README.md
+README.md                 this file
+requirements.txt          Python packages
 .gitignore
-iteration2/
+iteration2/               math foundation: data analysis and simulation check
     README.md
     src/data_analysis.ipynb
     figures/
     docs/                 Iteration 2 report and project plan
-iteration3/
+iteration3/               small worked example, from-scratch implementation, verification
     README.md
-    src/                  methods.py, simulate.py, small_example.py,
-                          check_simulation.py, run_real.py
+    src/
+        methods.py            the classifier: one function per algorithm step (NumPy only)
+        simulate.py           simulation model with known true parameters
+        small_example.py      5-message example with exact fractions; underflow demo
+        check_simulation.py   comparison with the truth and with scikit-learn; stress test
+        run_real.py           real SMS data: cleaning, evaluation, assumption checks
     figures/
     docs/                 Iteration 3 report and project plan
 ```
 
-Each iteration's `README.md` explains how to run its code.
+## 1. Set up the environment
 
-## Quick start
+You need **Python 3.10 or newer**. We recommend a virtual environment so the packages do not affect other projects.
 
-1. Install the requirements (below).
-2. Download the data (below) into the `data/` folder of the iteration you want to run.
-3. Run the code:
-   - **Iteration 2:** open `iteration2/src/data_analysis.ipynb`, restart the kernel and run all cells.
-   - **Iteration 3:** from inside `iteration3/`, run
-     ```
-     python src/small_example.py
-     python src/check_simulation.py
-     python src/run_real.py
-     ```
-
-## Getting the data
-
-Download the SMS Spam Collection from the UCI Machine Learning Repository:
-https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-
-Unzip it and place the file `SMSSpamCollection` in the `data/` folder of the iteration you want to run, for example `iteration3/data/SMSSpamCollection`. The file has 5,574 messages (4,827 ham, 747 spam), one per line, as `label<TAB>message`. The raw data is not stored in this repository.
-
-## Requirements
-
-Python 3 with `numpy`, `pandas`, `matplotlib`, `scipy` and `scikit-learn`:
-
+**Windows (PowerShell)**
 ```
-pip install numpy pandas matplotlib scipy scikit-learn
+cd DS5020-Naive-Bayes-Spam-Classifier
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-The classifier itself uses NumPy only. SciPy and scikit-learn are used only to check our results.
+**macOS / Linux**
+```
+cd DS5020-Naive-Bayes-Spam-Classifier
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`requirements.txt` installs `numpy`, `pandas`, `matplotlib`, `scipy`, `scikit-learn` and `notebook`. The classifier itself uses NumPy only; SciPy and scikit-learn are used only to check our results. The `.venv/` folder is ignored by Git.
+
+## 2. Get the data
+
+The raw data is not stored in this repository.
+
+1. Download the SMS Spam Collection from the UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+2. Unzip it and copy the file `SMSSpamCollection` (no file extension) into the `data/` folder of each iteration you want to run:
+   - `iteration2/data/SMSSpamCollection`
+   - `iteration3/data/SMSSpamCollection`
+
+The file has 5,574 messages (4,827 ham, 747 spam), one per line, as `label<TAB>message`.
+
+## 3. Reproduce the results
+
+All random steps use fixed seeds (0 for the simulation and the train/test split, 1000 for the stress test), so every run gives the same numbers.
+
+**Iteration 3 (main results).** From inside the `iteration3/` folder:
+
+```
+cd iteration3
+python src/small_example.py
+python src/check_simulation.py
+python src/run_real.py
+```
+
+| Script | What it reproduces | Expected key output |
+|---|---|---|
+| `small_example.py` | Worked example (Math Q1) and underflow (Math Q2) | `Pr(spam | x) = 1728/3059`; product becomes 0 after 162 factors |
+| `check_simulation.py` | Simulation test, error against n, stress test; saves both figures to `iteration3/figures/` | 100% agreement with `MultinomialNB`; fitted slope −0.504 |
+| `run_real.py` | Cleaning, library comparison (Q3), confusion matrix (Q4), assumption checks (Q5) | 5,574 → 5,160 messages; accuracy 0.979651; precision 0.9573; recall 0.8750 |
+
+The last digits of the library differences (around 10⁻¹³) can vary slightly between computers; this is floating-point rounding.
+
+**Iteration 2.** Start Jupyter and open the notebook:
+
+```
+cd iteration2/src
+jupyter notebook data_analysis.ipynb
+```
+
+Then choose **Kernel → Restart & Run All**. It reads `../data/SMSSpamCollection` and saves its figures to `iteration2/figures/`.
 
 ## Team roles
 
